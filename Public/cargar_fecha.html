@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta charset="UTF-8">
+<title>Cargar Programación</title>
+<style>
+  body { font-family: Arial; padding: 20px; }
+  .partido { margin-bottom: 8px; }
+  input { margin-right: 6px; }
+  input.team { width: 200px; }
+  input.gol { width: 50px; }
+</style>
+</head>
+<body>
+
+<h2>Cargar Programación de Fecha</h2>
+
+<label>Fecha:
+<select id="fecha">
+  <option>1</option>
+  <option>2</option>
+  <option>3</option>
+  <option>4</option>
+  <option>5</option>
+  <option>6</option>
+  <option>7</option>
+  <option>8</option>
+  <option>9</option>
+  <option>10</option>
+  <option>11</option>
+  <option>12</option>
+  <option>13</option>
+  <option>14</option>
+  <option>15</option>
+  <option>16</option>
+  <option>17</option>
+  <option>18</option>
+  <option>19</option>
+  <option>20</option>
+  <option>21</option>
+</select>
+</label>
+
+<br><br>
+
+<div id="formulario"></div>
+
+<button onclick="guardar()">Guardar</button>
+
+<script>
+var MAX_PARTIDOS = 20;
+var equipos = [];
+
+var xhr = new XMLHttpRequest();
+xhr.open("GET", "data/equipos.json", true);
+xhr.onreadystatechange = function() {
+  if (xhr.readyState === 4 && xhr.status === 200) {
+    equipos = JSON.parse(xhr.responseText);
+    generarFormulario();
+  }
+};
+xhr.send();
+
+function generarFormulario() {
+  var cont = document.getElementById("formulario");
+  var html = "";
+
+  var i;
+  for (i = 0; i < MAX_PARTIDOS; i++) {
+    html += '<div class="partido">'
+      + '<input class="team" list="listaEquipos" id="local_' + i + '" placeholder="Local">'
+      + '<input class="gol" type="number" id="gol_local_' + i + '" min="0">'
+      + '<input class="gol" type="number" id="gol_visita_' + i + '" min="0">'
+      + '<input class="team" list="listaEquipos" id="visita_' + i + '" placeholder="Visita">'
+      + '</div>';
+  }
+
+  html += '<datalist id="listaEquipos">';
+  for (i = 0; i < equipos.length; i++) {
+    html += '<option>' + equipos[i] + '</option>';
+  }
+  html += '</datalist>';
+
+  cont.innerHTML = html;
+}
+
+function guardar() {
+  var fecha = document.getElementById("fecha").value;
+  var partidos = [];
+  var i;
+  for (i = 0; i < MAX_PARTIDOS; i++) {
+    var local = document.getElementById("local_" + i).value;
+    var gl = document.getElementById("gol_local_" + i).value;
+    var gv = document.getElementById("gol_visita_" + i).value;
+    var visita = document.getElementById("visita_" + i).value;
+
+    if (local !== "" && visita !== "") {
+      partidos.push({
+        local: local,
+        gl: gl,
+        gv: gv,
+        visita: visita
+      });
+    }
+  }
+
+  localStorage.setItem("programacion_fecha_" + fecha, JSON.stringify(partidos));
+  alert("Guardado!");
+}
+</script>
+
+</body>
+</html>
